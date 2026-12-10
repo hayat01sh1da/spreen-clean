@@ -1,6 +1,6 @@
 ## 1. Environment
 
-- Python 3.14.10
+- Python 3.14.11
 - pip 26.3
 
 ## 2. Installation
@@ -73,7 +73,7 @@ stream.getvalue()  # => 'Target dirname is ...\n========== [DRY RUN] ...'
 ```command
 $ pytest
 ============================= test session starts ==============================
-platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0
+platform linux -- Python 3.14.11, pytest-9.1.1, pluggy-1.6.0
 rootdir: spreen-clean/PyPI
 configfile: pyproject.toml
 collected 17 items
