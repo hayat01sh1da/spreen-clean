@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-clean"
-version = "0.1.4"
+version = "1.0.0"
 description = "Delete files in a directory tree matching a glob pattern, dry run first."
 readme = "README.md"
 license = "MIT"
@@ -13,7 +13,7 @@ authors = [{ name = "hayat01sh1da" }]
 requires-python = ">=3.10"
 keywords = ["files", "cleanup", "delete", "glob", "dry-run"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
