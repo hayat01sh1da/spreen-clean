@@ -1,6 +1,7 @@
 import glob
 import io
 import os
+import pathlib
 
 import pytest
 
@@ -96,3 +97,25 @@ def test_two_dots_inside_a_name_are_no_parent(tmp_dir: str) -> None:
         pass
     Application.run(dirname=tmp_dir, pattern='a..b.txt', mode='e')
     assert not os.path.exists(path)
+
+
+@pytest.mark.parametrize('pattern', ['*', '*/', '*.txt', 'link', 'link/'])
+def test_what_a_link_points_at_is_kept(
+        tmp_path: pathlib.Path, pattern: str) -> None:
+    kept = tmp_path / 'other' / 'sub' / 'a.txt'
+    kept.parent.mkdir(parents=True)
+    kept.touch()
+    dirname = tmp_path / 'target'
+    dirname.mkdir()
+    (dirname / 'link').symlink_to(tmp_path / 'other')
+    Application.run(dirname=str(dirname), pattern=pattern, mode='e')
+    assert kept.exists()
+    assert (dirname / 'link').is_symlink() == (pattern == '*.txt')
+
+
+def test_directories_are_deleted_with_their_files(
+        tmp_path: pathlib.Path) -> None:
+    (tmp_path / 'sub' / 'deep').mkdir(parents=True)
+    (tmp_path / 'sub' / 'deep' / 'a.txt').touch()
+    Application.run(dirname=str(tmp_path), mode='e')
+    assert not list(tmp_path.iterdir())
