@@ -1,6 +1,7 @@
 import glob
 import io
 import os
+import pathlib
 
 import pytest
 
@@ -72,3 +73,49 @@ def test_run_refuses_a_filesystem_root() -> None:
         '/ is a filesystem root. Provide a narrower dirname.'
     )
     assert stream.getvalue() == ''
+
+
+@pytest.mark.parametrize(
+    'pattern', ['', '/', '.', '..', '../*.txt', '/*', '{..,a}/*.txt'])
+def test_run_refuses_patterns_that_reach_beyond_the_dirname(
+        tmp_dir: str, pattern: str) -> None:
+    stream = io.StringIO()
+    with pytest.raises(Application.InvalidPatternError) as excinfo:
+        Application.run(
+            dirname=tmp_dir, pattern=pattern, mode='e', io=stream)
+    assert str(excinfo.value) == (
+        f'`{pattern}` matches more than what is below '
+        f'{os.path.abspath(tmp_dir)}. Provide a narrower pattern.'
+    )
+    assert stream.getvalue() == ''
+    assert len(glob.glob(os.path.join(tmp_dir, PATTERN))) == 100
+
+
+def test_two_dots_inside_a_name_are_no_parent(tmp_dir: str) -> None:
+    path = os.path.join(tmp_dir, 'a..b.txt')
+    with open(path, 'w', encoding='utf-8'):
+        pass
+    Application.run(dirname=tmp_dir, pattern='a..b.txt', mode='e')
+    assert not os.path.exists(path)
+
+
+@pytest.mark.parametrize('pattern', ['*', '*/', '*.txt', 'link', 'link/'])
+def test_what_a_link_points_at_is_kept(
+        tmp_path: pathlib.Path, pattern: str) -> None:
+    kept = tmp_path / 'other' / 'sub' / 'a.txt'
+    kept.parent.mkdir(parents=True)
+    kept.touch()
+    dirname = tmp_path / 'target'
+    dirname.mkdir()
+    (dirname / 'link').symlink_to(tmp_path / 'other')
+    Application.run(dirname=str(dirname), pattern=pattern, mode='e')
+    assert kept.exists()
+    assert (dirname / 'link').is_symlink() == (pattern == '*.txt')
+
+
+def test_directories_are_deleted_with_their_files(
+        tmp_path: pathlib.Path) -> None:
+    (tmp_path / 'sub' / 'deep').mkdir(parents=True)
+    (tmp_path / 'sub' / 'deep' / 'a.txt').touch()
+    Application.run(dirname=str(tmp_path), mode='e')
+    assert not list(tmp_path.iterdir())

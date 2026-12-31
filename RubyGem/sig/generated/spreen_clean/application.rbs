@@ -10,6 +10,12 @@ module SpreenClean
     class RootDirnameError < StandardError
     end
 
+    class InvalidPatternError < StandardError
+    end
+
+    # A `..` part, on its own or inside of braces.
+    PARENT: Regexp
+
     # @rbs dirname: String
     # @rbs pattern: String
     # @rbs mode: String
@@ -32,6 +38,11 @@ module SpreenClean
     # @rbs return: void
     def validate_dirname!: () -> void
 
+    # Refuses patterns that reach the dirname itself or anything outside of it,
+    # such as an empty one or `..`.
+    # @rbs return: void
+    def validate_pattern!: () -> void
+
     # Matched lazily so validation can refuse a dirname before any globbing happens.
     # @rbs return: Array[String]
     def files: () -> Array[String]
@@ -51,6 +62,10 @@ module SpreenClean
 
     # @rbs return: String
     def absolute_dirname: () -> String
+
+    # @rbs file: String
+    # @rbs return: bool
+    def below_dirname?: (String file) -> bool
 
     # @rbs return: void
     def announce_empty: () -> void

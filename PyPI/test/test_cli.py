@@ -62,6 +62,15 @@ def test_root_dirname_refused(capsys: pytest.CaptureFixture[str]) -> None:
     assert 'is a filesystem root' in capsys.readouterr().err
 
 
+def test_empty_pattern_refused(
+        tmp_dir: str, capsys: pytest.CaptureFixture[str]) -> None:
+    status = main(['', '--dirname', tmp_dir, '--mode', 'e'])
+
+    assert status == 1
+    assert 'Provide a narrower pattern' in capsys.readouterr().err
+    assert len(glob.glob(os.path.join(tmp_dir, PATTERN))) == 100
+
+
 def test_bulk_execution_aborts_when_declined(
         tmp_dir: str, capsys: pytest.CaptureFixture[str],
         monkeypatch: pytest.MonkeyPatch) -> None:

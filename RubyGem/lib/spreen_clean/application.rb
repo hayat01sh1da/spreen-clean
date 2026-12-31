@@ -9,6 +9,10 @@ module SpreenClean
   class Application
     class InvalidModeError < StandardError; end
     class RootDirnameError < StandardError; end
+    class InvalidPatternError < StandardError; end
+
+    # A `..` part, on its own or inside of braces.
+    PARENT = %r{(?:\A|[/\\{,])\.\.(?:[/\\},]|\z)} #: Regexp
 
     # @rbs dirname: String
     # @rbs pattern: String
@@ -19,6 +23,7 @@ module SpreenClean
       instance = new(dirname:, pattern:, mode:, io:)
       instance.validate_mode!
       instance.validate_dirname!
+      instance.validate_pattern!
       instance.run
     end
 
@@ -53,6 +58,16 @@ module SpreenClean
       raise RootDirnameError, "#{absolute_dirname} is a filesystem root. Provide a narrower dirname."
     end
 
+    # Refuses patterns that reach the dirname itself or anything outside of it,
+    # such as an empty one or `..`.
+    # @rbs return: void
+    def validate_pattern!
+      return if !pattern.match?(PARENT) && files.all? { |file| below_dirname?(file) }
+
+      raise InvalidPatternError,
+            "`#{pattern}` matches more than what is below #{absolute_dirname}. Provide a narrower pattern."
+    end
+
     # Matched lazily so validation can refuse a dirname before any globbing happens.
     # @rbs return: Array[String]
     def files
@@ -79,6 +94,12 @@ module SpreenClean
     # @rbs return: String
     def absolute_dirname
       @absolute_dirname ||= File.absolute_path(dirname)
+    end
+
+    # @rbs file: String
+    # @rbs return: bool
+    def below_dirname?(file)
+      File.absolute_path(file).start_with?("#{absolute_dirname}/")
     end
 
     # @rbs return: void

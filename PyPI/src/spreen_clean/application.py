@@ -1,8 +1,12 @@
 import glob
 import os
+import re
 import shutil
 import sys
 from typing import TextIO
+
+# A `..` part, on its own or inside of braces.
+PARENT = re.compile(r'(?:^|[/\\{,])\.\.(?:[/\\},]|$)')
 
 
 class Application:
@@ -16,12 +20,16 @@ class Application:
     class RootDirnameError(Exception):
         pass
 
+    class InvalidPatternError(Exception):
+        pass
+
     @classmethod
     def run(cls, dirname: str = '.', pattern: str = '*', mode: str = 'd',
             io: TextIO | None = None) -> None:
         instance = cls(dirname=dirname, pattern=pattern, mode=mode, io=io)
         instance.validate_mode()
         instance.validate_dirname()
+        instance.validate_pattern()
         instance._run()
 
     def __init__(self, dirname: str = '.', pattern: str = '*',
@@ -37,9 +45,11 @@ class Application:
         """Matched lazily so validation can refuse a dirname before any
         globbing happens."""
         if self._files is None:
-            self._files = glob.glob(
+            matches = glob.glob(
                 os.path.join(self._dirname, '**', self._pattern),
                 recursive=True)
+            self._files = [file for file in matches
+                           if not self._is_behind_link(file)]
         return self._files
 
     def validate_mode(self) -> None:
@@ -62,7 +72,33 @@ class Application:
                 'Provide a narrower dirname.'
             )
 
+    def validate_pattern(self) -> None:
+        """Refuses patterns that reach the dirname itself or anything
+        outside of it, such as an empty one, `..` or an absolute path."""
+        if not PARENT.search(self._pattern) and all(
+                map(self._is_below_dirname, self.files)):
+            return
+        raise self.InvalidPatternError(
+            f'`{self._pattern}` matches more than what is below '
+            f'{self._absolute_dirname()}. Provide a narrower pattern.'
+        )
+
     # private
+
+    def _is_below_dirname(self, file: str) -> bool:
+        return os.path.abspath(file).startswith(
+            self._absolute_dirname() + os.sep)
+
+    def _is_behind_link(self, file: str) -> bool:
+        """`glob` enters links to directories, whose files belong to
+        another place."""
+        root = os.path.join(self._dirname, '')
+        if not file.startswith(root):
+            return False
+        parts = file[len(root):].rstrip(os.sep).split(os.sep)
+        return any(
+            os.path.islink(os.path.join(root, *parts[:depth]))
+            for depth in range(1, len(parts)))
 
     def _absolute_dirname(self) -> str:
         return os.path.abspath(self._dirname)
@@ -97,10 +133,15 @@ class Application:
                 f'Cleaning {file} ==========')
         if self._mode == 'e':
             for file in self.files:
-                if os.path.isdir(file):
-                    shutil.rmtree(file, ignore_errors=True)
-                else:
-                    os.remove(file)
+                self._delete(file.rstrip(os.sep))
+
+    def _delete(self, path: str) -> None:
+        """Deletes a link itself, not what it points at. What went with its
+        directory already is left out."""
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.lexists(path):
+            os.remove(path)
 
     def _announce_finish(self) -> None:
         self._output(

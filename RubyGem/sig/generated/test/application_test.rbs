@@ -21,6 +21,12 @@ class ApplicationTest < Minitest::Test
 
   def test_run_refuses_a_filesystem_root: () -> untyped
 
+  def test_run_refuses_patterns_that_reach_beyond_the_dirname: () -> untyped
+
+  def test_run_deletes_nothing_when_it_refuses_the_pattern: () -> untyped
+
+  def test_two_dots_inside_a_name_are_no_parent: () -> untyped
+
   private
 
   attr_reader dirname: untyped

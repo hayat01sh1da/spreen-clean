@@ -33,7 +33,8 @@ module SpreenClean
     def run
       parser.parse!(argv)
       __send__(action)
-    rescue Application::InvalidModeError, Application::RootDirnameError, OptionParser::ParseError => e
+    rescue Application::InvalidModeError, Application::RootDirnameError, Application::InvalidPatternError,
+           OptionParser::ParseError => e
       warn e.message
       1
     end
@@ -51,6 +52,7 @@ module SpreenClean
       application = Application.new(dirname:, pattern:, mode:)
       application.validate_mode!
       application.validate_dirname!
+      application.validate_pattern!
       unless confirmed?(application)
         warn 'Aborted the execution mode without deleting anything.'
         return 1
