@@ -103,5 +103,5 @@ Success: no issues found in 6 source files
 
 ```command
 $ python -m build
-$ pipx install ./dist/spreen_clean-0.1.0-py3-none-any.whl
+$ pipx install ./dist/spreen_clean-0.1.3-py3-none-any.whl
 ```
