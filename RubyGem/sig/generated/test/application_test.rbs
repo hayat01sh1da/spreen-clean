@@ -25,6 +25,8 @@ class ApplicationTest < Minitest::Test
 
   def test_run_deletes_nothing_when_it_refuses_the_pattern: () -> untyped
 
+  def test_what_a_link_points_at_is_kept: () -> untyped
+
   def test_two_dots_inside_a_name_are_no_parent: () -> untyped
 
   private
