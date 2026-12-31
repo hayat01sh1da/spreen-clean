@@ -116,7 +116,8 @@ module SpreenClean
     # @rbs return: void
     def clean_files
       files.each { |file| output "========== [#{exec_mode}] Cleaning #{file} ==========" }
-      FileUtils.rm_rf(files) if mode == 'e'
+      # With its trailing slash, a link would lead to the directory it points at.
+      FileUtils.rm_rf(files.map { |file| file.chomp('/') }) if mode == 'e'
     end
 
     # @rbs return: void

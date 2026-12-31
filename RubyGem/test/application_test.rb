@@ -3,6 +3,7 @@
 
 require 'minitest/autorun'
 require 'stringio'
+require 'tmpdir'
 require_relative '../lib/spreen_clean'
 
 class ApplicationTest < Minitest::Test
@@ -89,6 +90,18 @@ class ApplicationTest < Minitest::Test
       SpreenClean::Application.run(dirname:, pattern: '', mode: 'e', io:)
     end
     assert_equal(100, Dir.glob(File.join(dirname, pattern)).length)
+  end
+
+  def test_what_a_link_points_at_is_kept
+    Dir.mktmpdir do |other|
+      kept = File.join(other, 'a.log')
+      File.write(kept, '')
+      File.symlink(other, File.join(dirname, 'link'))
+      SpreenClean::Application.run(dirname:, pattern: '*/', mode: 'e', io:)
+
+      assert_path_exists(kept)
+      refute(File.symlink?(File.join(dirname, 'link')))
+    end
   end
 
   def test_two_dots_inside_a_name_are_no_parent
