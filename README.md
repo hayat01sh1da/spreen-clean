@@ -43,9 +43,10 @@ The tool is opinionated about safety: **every run is a dry run until you say oth
 
 Any other mode fails with a clear error instead of guessing.
 
-Two more guardrails back the dry-run default:
+Three more guardrails back the dry-run default:
 
 - **Filesystem roots are refused.** A dirname that resolves to `/` (or a drive root like `C:\`) fails with a clear error before anything is scanned, so a stray `file-clean` can never sweep an entire drive.
+- **Only what is below the dirname can match.** A pattern that reaches the dirname itself or anything outside of it, such as an empty one or `..`, fails with a clear error before anything is deleted.
 - **Bulk deletions ask first.** When the execution mode matches more than 100 files, the CLI shows the count and asks for an explicit `y` before deleting; pass `--yes` to skip the prompt in scripts.
 
 ## 3. Installation
