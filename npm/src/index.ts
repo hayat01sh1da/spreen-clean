@@ -5,5 +5,6 @@
  */
 export { Application, InvalidModeError, RootDirnameError } from './application.ts';
 export type { ApplicationOptions } from './application.ts';
+export { CLI } from './cli.ts';
 export type { Output, Streams } from './streams.ts';
 export { VERSION } from './version.ts';
