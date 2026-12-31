@@ -1,3 +1,4 @@
+[![Actions Status: CI - npm](https://github.com/hayat01sh1da/spreen-clean/workflows/CI%20-%20npm/badge.svg)](https://github.com/hayat01sh1da/spreen-clean/actions?query=workflow%3A%22CI%20-%20npm%22)
 [![Actions Status: CI - PyPI](https://github.com/hayat01sh1da/spreen-clean/workflows/CI%20-%20PyPI/badge.svg)](https://github.com/hayat01sh1da/spreen-clean/actions?query=workflow%3A%22CI%20-%20PyPI%22)
 [![Actions Status: CI - RubyGem](https://github.com/hayat01sh1da/spreen-clean/workflows/CI%20-%20RubyGem/badge.svg)](https://github.com/hayat01sh1da/spreen-clean/actions?query=workflow%3A%22CI%20-%20RubyGem%22)
 [![Actions Status: CodeQL](https://github.com/hayat01sh1da/spreen-clean/workflows/CodeQL/badge.svg)](https://github.com/hayat01sh1da/spreen-clean/actions?query=workflow%3A%22CodeQL%22)
@@ -14,7 +15,7 @@
 ## 1. Overview
 
 **spreen-clean** — the falcon's stoop, then the preen — deletes files in a directory tree matching a glob pattern, dry run first.  
-It ships as a RubyGems gem and a PyPI library, both installing the same `file-clean` CLI.
+It ships as a RubyGems gem, a PyPI library and an npm package, all installing the same `file-clean` CLI.
 
 The icon tells the story: the origami falcon (隼 /hayabusa/) mid-sweep across the malachite stone, scattered files dissolving ahead of its dive and a polished gleam left in its wake — the workspace, settled.  
 The full legend behind the `spreen` name is told in [spreen-wiki's README](https://github.com/hayat01sh1da/spreen-wiki#1-origin-of-the-name).
@@ -51,7 +52,7 @@ Three more guardrails back the dry-run default:
 
 ## 3. Installation
 
-Install from either ecosystem — the CLI is identical:
+Install from any of the three ecosystems — the CLI is identical:
 
 ```command
 $ gem install spreen-clean
@@ -62,6 +63,10 @@ $ pipx install spreen-clean
 ```
 
 (`pip install spreen-clean` works too if you prefer managing the environment yourself.)
+
+```command
+$ npm install --global spreen-clean
+```
 
 ## 4. Usage
 
@@ -87,10 +92,11 @@ Target dirname is /home/hayat01sh1da/workspace/tmp
 - `--yes` skips the bulk-delete confirmation that the execution mode raises above 100 matches — for scripted use.
 - `--version` prints the version; `--help` prints the usage.
 
-Both packages also expose the logic as a library — see the per-language READMEs below.
+All packages also expose the logic as a library — see the per-language READMEs below.
 
 ## 5. Development
 
 - Common environment: WSL (Ubuntu 25.10)
 - [Ruby README](./RubyGem/README.md) / [Ruby sources](./RubyGem/)
 - [Python README](./PyPI/README.md) / [Python sources](./PyPI/)
+- [Node.js README](./npm/README.md) / [Node.js sources](./npm/)
