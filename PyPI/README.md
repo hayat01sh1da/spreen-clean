@@ -45,7 +45,7 @@ Target dirname is /home/hayat01sh1da/workspace/tmp
 
 With no arguments, `file-clean` dry-runs every file under the current directory (`PATTERN` defaults to `*`, `--dirname` to `.`).
 
-Two guardrails back the dry-run default: a dirname resolving to a filesystem root (`/`, `C:\`, ...) is refused before anything is scanned, and when the execution mode matches more than 100 files the CLI asks for an explicit `y` first — pass `--yes` to skip the prompt in scripts:
+Three guardrails back the dry-run default: a dirname resolving to a filesystem root (`/`, `C:\`, ...) is refused before anything is scanned, a pattern that reaches beyond what is below the dirname (an empty one, `..`, ...) is refused before anything is deleted, and when the execution mode matches more than 100 files the CLI asks for an explicit `y` first — pass `--yes` to skip the prompt in scripts:
 
 ```command
 $ file-clean '*.log' --dirname ./tmp --mode e

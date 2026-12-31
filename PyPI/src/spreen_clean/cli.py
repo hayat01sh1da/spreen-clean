@@ -57,8 +57,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         application.validate_mode()
         application.validate_dirname()
+        application.validate_pattern()
     except (Application.InvalidModeError,
-            Application.RootDirnameError) as error:
+            Application.RootDirnameError,
+            Application.InvalidPatternError) as error:
         print(error, file=sys.stderr)
         return 1
     if not _confirmed(application, args.mode, args.yes):
