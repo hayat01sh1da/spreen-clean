@@ -61,6 +61,14 @@ class CLITest < Minitest::Test
     assert_match(/is a filesystem root/, err)
   end
 
+  def test_empty_pattern_refused
+    status = nil
+    _out, err = capture_io { status = SpreenClean::CLI.start(['', '--dirname', dirname, '--mode', 'e']) }
+
+    assert_equal(1, status)
+    assert_match(/Provide a narrower pattern/, err)
+  end
+
   def test_bulk_execution_aborts_when_declined
     make_bulk_files
     status = nil

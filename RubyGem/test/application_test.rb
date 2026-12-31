@@ -73,6 +73,31 @@ class ApplicationTest < Minitest::Test
     assert_empty(io.string)
   end
 
+  def test_run_refuses_patterns_that_reach_beyond_the_dirname
+    ['', '/', '..', '../*.txt', '{..,a}/*.txt'].each do |pattern|
+      error = assert_raises(SpreenClean::Application::InvalidPatternError, pattern) do
+        SpreenClean::Application.run(dirname:, pattern:, mode: 'e', io:)
+      end
+      assert_equal("`#{pattern}` matches more than what is below #{File.absolute_path(dirname)}. " \
+                   'Provide a narrower pattern.', error.message)
+    end
+    assert_empty(io.string)
+  end
+
+  def test_run_deletes_nothing_when_it_refuses_the_pattern
+    assert_raises(SpreenClean::Application::InvalidPatternError) do
+      SpreenClean::Application.run(dirname:, pattern: '', mode: 'e', io:)
+    end
+    assert_equal(100, Dir.glob(File.join(dirname, pattern)).length)
+  end
+
+  def test_two_dots_inside_a_name_are_no_parent
+    File.write(File.join(dirname, 'a..b.txt'), '')
+    SpreenClean::Application.run(dirname:, pattern: 'a..b.txt', mode: 'e', io:)
+
+    refute_path_exists(File.join(dirname, 'a..b.txt'))
+  end
+
   private
 
   attr_reader :dirname, :pattern, :io
