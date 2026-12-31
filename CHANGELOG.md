@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts two packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library).
 
+## [0.1.4] - 2026-12-31
+
+`--mode e` could delete more than the files below the dirname. Please update.
+
+### 1. Security
+
+- Links to directories are no longer followed, so files outside of the dirname stay (Python). Only the link itself matches, as in the gem.
+- Patterns that reach the dirname itself or anything outside of it are refused: an empty one and `..` (Ruby and Python), `.`, `**` and absolute paths (Python).
+
+### 2. Fixed
+
+- `--mode e` no longer fails when a directory and the files in it both match (Python).
+
 ## [0.1.3] - 2026-12-31
 
 A maintenance release for both packages — the `file-clean` CLI and the library behaviour are unchanged from 0.1.2.
