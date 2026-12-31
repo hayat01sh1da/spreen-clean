@@ -8,7 +8,16 @@ import { type Dirent, lstatSync, readdirSync, statSync } from 'node:fs';
  */
 export function glob(dirname: string, pattern: string): string[] {
   const root = dirname.endsWith('/') ? dirname : `${dirname}/`;
-  return search(root, braces(pattern).map((each) => ['**', ...each.split('/').filter(Boolean)]));
+  return search(root, braces(pattern).map((each) => ['**', ...segmentsOf(each)]));
+}
+
+/**
+ * The parts of a pattern. An empty one at the end stands for a trailing slash,
+ * which only directories match, and `**` at the end is a plain `*`.
+ */
+function segmentsOf(pattern: string): string[] {
+  return pattern.split('/').filter((segment, index, all) => segment !== '' || index === all.length - 1)
+    .map((segment, index, all) => (segment === '**' && index === all.length - 1 ? '*' : segment));
 }
 
 /** Walks the tree the way the gem does: a directory first, then what is in it. */
@@ -28,11 +37,8 @@ function search(folder: string, patterns: readonly string[][]): string[] {
       ...(below.length > 0 && isFolder(path) ? search(`${path}/`, below) : []),
     ];
   });
-  return [...found, ...open.flatMap(([segment = '', ...rest]) => {
-    if (segment !== '.' && segment !== '..') return [];
-
-    return rest.length > 0 ? search(`${folder}${segment}/`, [rest]) : [`${folder}${segment}`];
-  })];
+  const own = open.some(([segment]) => segment === '') ? [folder] : [];
+  return [...own, ...found];
 }
 
 /** `**` stands for any number of directories, so also for none. */

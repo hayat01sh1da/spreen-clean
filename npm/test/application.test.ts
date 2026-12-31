@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { beforeEach, test } from 'node:test';
-import { Application, InvalidModeError, RootDirnameError } from '../src/index.ts';
+import { Application, InvalidModeError, InvalidPatternError, RootDirnameError } from '../src/index.ts';
 import { StringOutput, Workspace } from './helper.ts';
 
 const workspace = new Workspace(100);
@@ -67,4 +68,36 @@ test('a filesystem root is refused', () => {
     return true;
   });
   assert.equal(io.text, '');
+});
+
+for (const reaching of ['', '/', '..', '../*.txt', '{..,a}/*.txt']) {
+  test(`the pattern \`${reaching}\` is refused`, () => {
+    const { dirname } = workspace;
+
+    assert.throws(() => { Application.run({ dirname, pattern: reaching, mode: 'e', io }); }, (error) => {
+      assert.ok(error instanceof InvalidPatternError);
+      assert.equal(
+        error.message,
+        `\`${reaching}\` matches more than what is below ${resolve(dirname)}. Provide a narrower pattern.`,
+      );
+      return true;
+    });
+    assert.deepEqual([io.text, workspace.count(pattern)], ['', 100]);
+  });
+}
+
+test('two dots inside a name are no parent', () => {
+  workspace.write('a..b.txt');
+  Application.run({ dirname: workspace.dirname, pattern: 'a..b.txt', mode: 'e', io });
+
+  assert.equal(workspace.count(pattern), 100);
+});
+
+test('a link is deleted without the directory it points at', () => {
+  const { dirname } = workspace;
+  workspace.write('sub/a.log');
+  symlinkSync('.', join(dirname, 'link'));
+  Application.run({ dirname: join(dirname, 'sub', '..'), pattern: 'link/', mode: 'e', io });
+
+  assert.deepEqual([workspace.count('link'), workspace.count('*.log'), workspace.count(pattern)], [0, 1, 100]);
 });

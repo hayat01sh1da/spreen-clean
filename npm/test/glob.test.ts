@@ -49,3 +49,10 @@ test('links are found but not followed', () => {
 test('a missing directory has no files', () => {
   assert.deepEqual(glob(join(workspace.dirname, 'nowhere'), '*'), []);
 });
+
+test('a trailing slash matches directories only', () => {
+  workspace.write('a.txt', 'sub/deep/b.txt');
+
+  assert.deepEqual(find('*/'), ['sub/', 'sub/deep/']);
+  assert.deepEqual(find('a.txt/'), []);
+});

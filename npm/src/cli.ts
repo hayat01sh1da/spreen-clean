@@ -1,5 +1,5 @@
 import { readSync } from 'node:fs';
-import { Application, InvalidModeError, RootDirnameError } from './application.ts';
+import { Application, InvalidModeError, InvalidPatternError, RootDirnameError } from './application.ts';
 import { OptionParser, ParseError } from './option-parser.ts';
 import type { Streams } from './streams.ts';
 import { VERSION } from './version.ts';
@@ -41,7 +41,10 @@ export class CLI {
       const [pattern = '*'] = this.#parser.parse(this.#argv);
       return this.#action(pattern);
     } catch (error) {
-      if (error instanceof ParseError || error instanceof InvalidModeError || error instanceof RootDirnameError) {
+      if (
+        error instanceof ParseError || error instanceof InvalidModeError || error instanceof RootDirnameError ||
+        error instanceof InvalidPatternError
+      ) {
         this.#streams.stderr.write(`${error.message}\n`);
         return 1;
       }
@@ -55,6 +58,7 @@ export class CLI {
     });
     application.validateMode();
     application.validateDirname();
+    application.validatePattern();
     if (!this.#confirmed(application)) {
       this.#streams.stderr.write('Aborted the execution mode without deleting anything.\n');
       return 1;

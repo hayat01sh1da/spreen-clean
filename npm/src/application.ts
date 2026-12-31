@@ -1,10 +1,14 @@
 import { rmSync } from 'node:fs';
-import { dirname as parent, resolve } from 'node:path';
+import { dirname as parent, resolve, sep } from 'node:path';
 import { glob } from './glob.ts';
 import type { Output } from './streams.ts';
 
 export class InvalidModeError extends Error {}
 export class RootDirnameError extends Error {}
+export class InvalidPatternError extends Error {}
+
+/** A `..` part, on its own or inside of braces. */
+const PARENT = /(?:^|[/\\{,])\.\.(?:[/\\},]|$)/;
 
 export interface ApplicationOptions {
   /** Directory tree to clean. */
@@ -32,6 +36,7 @@ export class Application {
     const application = new Application(options);
     application.validateMode();
     application.validateDirname();
+    application.validatePattern();
     application.run();
   }
 
@@ -56,6 +61,16 @@ export class Application {
     throw new RootDirnameError(`${path} is a filesystem root. Provide a narrower dirname.`);
   }
 
+  /** Refuses patterns that reach the dirname itself or anything outside of it, such as an empty one or `..`. */
+  validatePattern(): void {
+    const path = resolve(this.#dirname);
+    if (!PARENT.test(this.#pattern) && this.files.every((file) => resolve(file).startsWith(path + sep))) return;
+
+    throw new InvalidPatternError(
+      `\`${this.#pattern}\` matches more than what is below ${path}. Provide a narrower pattern.`,
+    );
+  }
+
   /** Matched lazily so validation can refuse a dirname before any globbing happens. */
   get files(): string[] {
     return (this.#files ??= glob(this.#dirname, this.#pattern));
@@ -78,7 +93,8 @@ export class Application {
     for (const file of this.files) this.#announce(`Cleaning ${file}`);
     if (this.#mode !== 'e') return;
 
-    for (const file of this.files) rmSync(file, { recursive: true, force: true });
+    // With its trailing slash, a link would lead to the directory it points at.
+    for (const file of this.files) rmSync(file.replace(/\/$/, ''), { recursive: true, force: true });
   }
 
   #announce(message: string): void {
