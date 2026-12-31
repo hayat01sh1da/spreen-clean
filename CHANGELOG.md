@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts three packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library, `npm-vX.Y.Z` for the npm package).
 
+## [0.1.5] (RubyGem) - 2026-12-31
+
+### 1. Security
+
+- A pattern with a trailing slash, such as `*/`, no longer deletes the files in the directory that a link points at, only the link itself. The PyPI library has this fix since 0.1.4.
+
 ## [1.0.0] (npm) - 2026-12-31
 
 The first release of the npm package. The RubyGems gem and the PyPI library are unchanged.
@@ -21,7 +27,7 @@ The first release of the npm package. The RubyGems gem and the PyPI library are 
 
 ### 1. Security
 
-- Links to directories are no longer followed, so files outside of the dirname stay (Python). Only the link itself matches, as in the gem.
+- Links to directories are no longer followed, so files outside of the dirname stay (Python). Only the link itself matches. The gem needs 0.1.5 for this.
 - Patterns that reach the dirname itself or anything outside of it are refused: an empty one and `..` (Ruby and Python), `.`, `**` and absolute paths (Python).
 
 ### 2. Fixed

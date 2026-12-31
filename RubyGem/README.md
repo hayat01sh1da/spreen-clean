@@ -110,5 +110,5 @@ No type error detected. 🫖
 
 ```command
 $ gem build spreen-clean.gemspec
-$ gem install ./spreen-clean-0.1.4.gem
+$ gem install ./spreen-clean-0.1.5.gem
 ```
