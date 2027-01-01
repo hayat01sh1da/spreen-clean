@@ -24,7 +24,7 @@ class Application:
         pass
 
     @classmethod
-    def run(cls, dirname: str = '.', pattern: str = '*', mode: str = 'd',
+    def run(cls, *, dirname: str = '.', pattern: str = '*', mode: str = 'd',
             io: TextIO | None = None) -> None:
         instance = cls(dirname=dirname, pattern=pattern, mode=mode, io=io)
         instance.validate_mode()
@@ -32,7 +32,7 @@ class Application:
         instance.validate_pattern()
         instance._run()
 
-    def __init__(self, dirname: str = '.', pattern: str = '*',
+    def __init__(self, *, dirname: str = '.', pattern: str = '*',
                  mode: str = 'd', io: TextIO | None = None) -> None:
         self._dirname = dirname
         self._pattern = pattern
