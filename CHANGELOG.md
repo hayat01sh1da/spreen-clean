@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts three packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library, `npm-vX.Y.Z` for the npm package).
 
+## [Unreleased]
+
+### 1. Changed
+
+- **Breaking (library):** methods with more than one argument take all of them by name, so that a call says what each value is. The commands and their options are unchanged.
+  - PyPI: `Application.run(dirname='./tmp', pattern='*.log')` and `Application` no longer accept positional arguments.
+  - npm: `CLI.start({ argv, stdout })` instead of a positional `argv`.
+  - RubyGems: nothing changes, because its methods took their arguments by name already.
+
 ## [1.0.0] (RubyGem and PyPI) - 2026-12-31
 
 The first stable release of the RubyGems gem and the PyPI library, next to the npm package 1.0.0. Their code is the same as in 0.1.5 (RubyGem) and 0.1.4 (PyPI).
