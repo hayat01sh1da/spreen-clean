@@ -4,7 +4,7 @@ dry run that prints what would be removed before anything is touched."""
 
 from .application import Application
 
-__version__ = '1.0.0'
+__version__ = '2.0.0'
 
 __all__ = [
     'Application',
