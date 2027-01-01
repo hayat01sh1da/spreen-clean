@@ -8,7 +8,7 @@ import { Workspace } from './helper.ts';
 const workspace = new Workspace();
 
 function find(pattern: string): string[] {
-  return glob(workspace.dirname, pattern).map((path) => path.slice(workspace.dirname.length + 1));
+  return glob({ dirname: workspace.dirname, pattern }).map((path) => path.slice(workspace.dirname.length + 1));
 }
 
 test('a pattern matches at any depth, directories included', () => {
@@ -47,7 +47,7 @@ test('links are found but not followed', () => {
 });
 
 test('a missing directory has no files', () => {
-  assert.deepEqual(glob(join(workspace.dirname, 'nowhere'), '*'), []);
+  assert.deepEqual(glob({ dirname: join(workspace.dirname, 'nowhere'), pattern: '*' }), []);
 });
 
 test('a trailing slash matches directories only', () => {

@@ -8,7 +8,7 @@ const pattern = '*.txt';
 
 function start(argv: string[], answer = ''): { status: number; out: string; err: string } {
   const [stdout, stderr] = [new StringOutput(), new StringOutput()];
-  const status = CLI.start(argv, { stdout, stderr, ask: () => answer });
+  const status = CLI.start({ argv, stdout, stderr, ask: () => answer });
   return { status, out: stdout.text, err: stderr.text };
 }
 

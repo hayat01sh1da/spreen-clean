@@ -73,7 +73,7 @@ export class Application {
 
   /** Matched lazily so validation can refuse a dirname before any globbing happens. */
   get files(): string[] {
-    return (this.#files ??= glob(this.#dirname, this.#pattern));
+    return (this.#files ??= glob({ dirname: this.#dirname, pattern: this.#pattern }));
   }
 
   run(): void {
