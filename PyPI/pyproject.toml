@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-clean"
-version = "1.0.0"
+version = "2.0.0"
 description = "Delete files in a directory tree matching a glob pattern, dry run first."
 readme = "README.md"
 license = "MIT"
