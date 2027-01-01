@@ -9,6 +9,8 @@ const MODES = ['d', 'e'] as const;
 const BULK_DELETE_THRESHOLD = 100;
 
 export interface CLIOptions extends Streams {
+  /** The arguments after the name of the command. */
+  argv: readonly string[];
   /** Reads the answer to the confirmation. */
   ask: () => string;
 }
@@ -25,12 +27,12 @@ export class CLI {
   #action: (pattern: string) => number = (pattern) => this.#cleanFiles(pattern);
 
   /** Returns the exit status. */
-  static start(argv: readonly string[] = process.argv.slice(2), options: Partial<CLIOptions> = {}): number {
-    return new CLI(argv, options).run();
+  static start(options: Partial<CLIOptions> = {}): number {
+    return new CLI(options).run();
   }
 
-  constructor(argv: readonly string[], options: Partial<CLIOptions> = {}) {
-    this.#argv = argv;
+  constructor(options: Partial<CLIOptions> = {}) {
+    this.#argv = options.argv ?? process.argv.slice(2);
     this.#streams = { stdout: options.stdout ?? process.stdout, stderr: options.stderr ?? process.stderr };
     this.#ask = options.ask ?? readLine;
     this.#parser = this.#createParser();
@@ -92,13 +94,32 @@ export class CLI {
   #createParser(): OptionParser {
     const parser = new OptionParser('Usage: file-clean [PATTERN] [options]');
     return parser
-      .on('--dirname DIR', 'Directory tree to clean (default: .)', (value) => { this.#dirname = value; })
-      .on('--mode MODE', `Operation mode (${MODES.join(' or ')}; d = dry run, e = execute, default: d)`, (value) => {
-        this.#mode = value;
-      }, MODES)
-      .on('--yes', 'Skip the bulk-delete confirmation in the execution mode', () => { this.#skipConfirmation = true; })
-      .on('--version', 'Print the version', () => { this.#action = () => this.#print(`${VERSION}\n`); })
-      .on('-h, --help', 'Print this help', () => { this.#action = () => this.#print(parser.toString()); });
+      .on({
+        flag: '--dirname DIR',
+        description: 'Directory tree to clean (default: .)',
+        handler: (value) => { this.#dirname = value; },
+      })
+      .on({
+        flag: '--mode MODE',
+        description: `Operation mode (${MODES.join(' or ')}; d = dry run, e = execute, default: d)`,
+        values: MODES,
+        handler: (value) => { this.#mode = value; },
+      })
+      .on({
+        flag: '--yes',
+        description: 'Skip the bulk-delete confirmation in the execution mode',
+        handler: () => { this.#skipConfirmation = true; },
+      })
+      .on({
+        flag: '--version',
+        description: 'Print the version',
+        handler: () => { this.#action = () => this.#print(`${VERSION}\n`); },
+      })
+      .on({
+        flag: '-h, --help',
+        description: 'Print this help',
+        handler: () => { this.#action = () => this.#print(parser.toString()); },
+      });
   }
 }
 

@@ -37,6 +37,6 @@ export class Workspace {
   }
 
   count(pattern: string): number {
-    return glob(this.dirname, pattern).length;
+    return glob({ dirname: this.dirname, pattern }).length;
   }
 }
